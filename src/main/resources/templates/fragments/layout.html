@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Hostel Grievance Portal'">Hostel Grievance Portal</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<nav th:fragment="nav" class="nav">
+    <a class="brand" th:href="@{/dashboard}">&#127968; Hostel Grievance Portal</a>
+    <div class="links" th:if="${me != null}">
+        <th:block th:if="${me.role.name() == 'STUDENT'}">
+            <a th:href="@{/student/complaints}">My Complaints</a>
+            <a th:href="@{/student/complaints/new}">New Complaint</a>
+        </th:block>
+        <th:block th:if="${me.role.name() == 'WARDEN'}">
+            <a th:href="@{/warden/dashboard}">Dashboard</a>
+            <a th:href="@{/warden/staff}">Staff</a>
+        </th:block>
+        <th:block th:if="${me.role.name() == 'STAFF'}">
+            <a th:href="@{/staff/complaints}">Assigned to Me</a>
+        </th:block>
+    </div>
+    <div class="who" th:if="${me != null}">
+        <span th:text="${me.name}">Name</span>
+        <span class="role" th:text="${me.role}">ROLE</span>
+        <form th:action="@{/logout}" method="post">
+            <button class="btn-link" type="submit">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<div th:fragment="flash">
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<th:block th:fragment="complaintRows(list, showStudent, showAssignee)">
+    <tr th:each="c : ${list}">
+        <td><a th:href="@{/complaints/{id}(id=${c.id})}" th:text="'#' + ${c.id}">#1</a></td>
+        <td><a th:href="@{/complaints/{id}(id=${c.id})}" th:text="${c.title}">Title</a></td>
+        <td th:if="${showStudent}">
+            <span th:text="${c.createdBy.name}"></span>
+            <div class="muted small" th:text="${c.createdBy.hostel + ' · ' + c.createdBy.roomNo}"></div>
+        </td>
+        <td th:text="${c.category.label}">Category</td>
+        <td th:class="'p-' + ${c.priority}" th:text="${c.priority.label}">Priority</td>
+        <td><span class="badge" th:classappend="'s-' + ${c.status}" th:text="${c.status.label}">Open</span></td>
+        <td th:if="${showAssignee}" th:text="${c.assignedTo != null ? c.assignedTo.name : '—'}"></td>
+        <td class="small muted" th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy, HH:mm')}"></td>
+    </tr>
+</th:block>
+
+</body>
+</html>

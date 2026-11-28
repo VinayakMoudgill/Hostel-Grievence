@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Complaint #' + ${c.id})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container" th:with="role=${me.role.name()}">
+    <div class="page-head">
+        <div>
+            <div class="muted small" th:text="'Complaint #' + ${c.id}"></div>
+            <h1 th:text="${c.title}">Title</h1>
+        </div>
+        <span class="badge" style="font-size:14px;padding:5px 14px"
+              th:classappend="'s-' + ${c.status}" th:text="${c.status.label}"></span>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="grid-2">
+        <div>
+            <div class="card">
+                <h2>Details</h2>
+                <dl class="meta">
+                    <dt>Category</dt><dd th:text="${c.category.label}"></dd>
+                    <dt>Priority</dt><dd th:class="'p-' + ${c.priority}" th:text="${c.priority.label}"></dd>
+                    <dt>Location</dt><dd th:text="${c.location ?: '—'}"></dd>
+                    <dt>Raised by</dt>
+                    <dd>
+                        <span th:text="${c.createdBy.name}"></span>
+                        <span class="muted small" th:text="'(' + ${c.createdBy.hostel} + ', ' + ${c.createdBy.roomNo} + ')'"></span>
+                        <div class="small muted" th:if="${role != 'STUDENT' and c.createdBy.phone != null}"
+                             th:text="'Phone: ' + ${c.createdBy.phone}"></div>
+                    </dd>
+                    <dt>Assigned to</dt>
+                    <dd th:text="${c.assignedTo != null ? c.assignedTo.name : 'Not assigned yet'}"></dd>
+                    <dt>Raised on</dt><dd th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy, HH:mm')}"></dd>
+                    <dt>Last updated</dt><dd th:text="${#temporals.format(c.updatedAt, 'dd MMM yyyy, HH:mm')}"></dd>
+                    <th:block th:if="${c.resolvedAt != null}">
+                        <dt>Resolved on</dt><dd th:text="${#temporals.format(c.resolvedAt, 'dd MMM yyyy, HH:mm')}"></dd>
+                    </th:block>
+                </dl>
+                <hr>
+                <p class="desc" th:text="${c.description}"></p>
+            </div>
+
+            <div class="card">
+                <h2>Activity</h2>
+                <ul class="timeline">
+                    <li th:each="u : ${history}">
+                        <div>
+                            <b th:text="${u.author.name}"></b>
+                            <span class="muted small" th:text="'(' + ${u.author.role} + ')'"></span>
+                            <span th:if="${u.newStatus != null}"> &rarr;
+                                <span class="badge" th:classappend="'s-' + ${u.newStatus}" th:text="${u.newStatus.label}"></span>
+                            </span>
+                        </div>
+                        <div class="when" th:text="${#temporals.format(u.createdAt, 'dd MMM yyyy, HH:mm')}"></div>
+                        <div class="msg" th:if="${u.message != null}" th:text="${u.message}"></div>
+                    </li>
+                </ul>
+                <hr>
+                <form th:action="@{/complaints/{id}/comment(id=${c.id})}" method="post">
+                    <div class="field">
+                        <label for="message">Add a comment</label>
+                        <textarea id="message" name="message" style="min-height:70px" required></textarea>
+                    </div>
+                    <button class="btn btn-light" type="submit">Post Comment</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card actions">
+            <h2>Actions</h2>
+
+            <!-- Warden: assign staff -->
+            <form th:if="${role == 'WARDEN' and !c.status.closed}"
+                  th:action="@{/warden/complaints/{id}/assign(id=${c.id})}" method="post">
+                <div class="field">
+                    <label for="staffId" th:text="${c.assignedTo == null ? 'Assign to staff' : 'Re-assign'}"></label>
+                    <select id="staffId" name="staffId" required>
+                        <option value="">-- Select staff --</option>
+                        <option th:each="s : ${staffList}" th:value="${s.id}"
+                                th:selected="${c.assignedTo != null and c.assignedTo.id == s.id}"
+                                th:text="${s.name + (s.specialization != null ? ' (' + s.specialization.label + ')' : '')}"></option>
+                    </select>
+                </div>
+                <button class="btn" type="submit">Assign</button>
+            </form>
+
+            <!-- Warden: change to any status -->
+            <form th:if="${role == 'WARDEN'}" th:action="@{/complaints/{id}/status(id=${c.id})}" method="post">
+                <div class="field">
+                    <label for="wStatus">Change status</label>
+                    <select id="wStatus" name="status">
+                        <option th:each="s : ${statuses}" th:if="${s != c.status}" th:value="${s}" th:text="${s.label}"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="wRemark">Remark <span class="muted">(required when rejecting)</span></label>
+                    <textarea id="wRemark" name="remark" style="min-height:70px"></textarea>
+                </div>
+                <button class="btn btn-light" type="submit">Update Status</button>
+            </form>
+
+            <!-- Staff: start / resolve -->
+            <th:block th:if="${role == 'STAFF' and !c.status.closed}">
+                <form th:if="${c.status.name() == 'OPEN'}" th:action="@{/complaints/{id}/status(id=${c.id})}" method="post">
+                    <input type="hidden" name="status" value="IN_PROGRESS">
+                    <button class="btn" type="submit">Start Work</button>
+                </form>
+                <form th:action="@{/complaints/{id}/status(id=${c.id})}" method="post">
+                    <input type="hidden" name="status" value="RESOLVED">
+                    <div class="field">
+                        <label for="sRemark">Work done</label>
+                        <textarea id="sRemark" name="remark" style="min-height:70px" placeholder="What did you fix?"></textarea>
+                    </div>
+                    <button class="btn btn-success" type="submit">Mark Resolved</button>
+                </form>
+            </th:block>
+            <p class="muted small" th:if="${role == 'STAFF' and c.status.closed}">This complaint is closed.</p>
+
+            <!-- Student: reopen -->
+            <th:block th:if="${role == 'STUDENT'}">
+                <form th:if="${c.status.name() == 'RESOLVED'}" th:action="@{/complaints/{id}/status(id=${c.id})}" method="post">
+                    <input type="hidden" name="status" value="OPEN">
+                    <p class="small muted" style="margin-top:0">Problem not actually fixed? You can reopen it.</p>
+                    <div class="field">
+                        <label for="rRemark">Reason</label>
+                        <textarea id="rRemark" name="remark" style="min-height:70px" required></textarea>
+                    </div>
+                    <button class="btn btn-danger" type="submit">Reopen Complaint</button>
+                </form>
+                <p class="muted small" th:if="${c.status.name() != 'RESOLVED'}">
+                    The warden and staff will update the status here. You can add comments below the activity.
+                </p>
+            </th:block>
+        </div>
+    </div>
+</main>
+</body>
+</html>

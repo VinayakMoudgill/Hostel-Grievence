@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Warden Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container">
+    <div class="page-head"><h1>Warden Dashboard</h1></div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="stats">
+        <div class="stat"><div class="num" th:text="${total}">0</div><div class="lbl">Total complaints</div></div>
+        <div class="stat" th:each="s : ${statuses}">
+            <div class="num" th:text="${statusCounts.get(s)}">0</div>
+            <div class="lbl"><span class="badge" th:classappend="'s-' + ${s}" th:text="${s.label}"></span></div>
+        </div>
+        <div class="stat"><div class="num" th:text="${studentCount}">0</div><div class="lbl">Registered students</div></div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>All Complaints</h2>
+            <form class="filters" th:action="@{/warden/dashboard}" method="get" style="margin-bottom:14px">
+                <div class="field">
+                    <label for="q">Search</label>
+                    <input id="q" name="q" th:value="${q}" placeholder="Title, student, room">
+                </div>
+                <div class="field">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="">All</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == fStatus}"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        <option value="">All</option>
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.label}" th:selected="${cat == fCategory}"></option>
+                    </select>
+                </div>
+                <button class="btn" type="submit">Filter</button>
+                <a class="btn btn-light" th:href="@{/warden/dashboard}">Reset</a>
+            </form>
+
+            <div class="empty" th:if="${#lists.isEmpty(complaints)}">No complaints match these filters.</div>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(complaints)}">
+                <table>
+                    <thead>
+                    <tr><th>ID</th><th>Title</th><th>Student</th><th>Category</th><th>Priority</th><th>Status</th><th>Assigned</th><th>Raised on</th></tr>
+                    </thead>
+                    <tbody th:insert="~{fragments/layout :: complaintRows(${complaints}, true, true)}"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>By Category</h2>
+            <div class="muted small" th:if="${#maps.isEmpty(categoryCounts)}">No data yet.</div>
+            <div class="bar-row" th:each="e : ${categoryCounts}">
+                <span class="name" th:text="${e.key.label}"></span>
+                <span class="track"><span class="fill" th:style="'display:block;width:' + ${total == 0 ? 0 : e.value * 100 / total} + '%'"></span></span>
+                <span class="val" th:text="${e.value}"></span>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

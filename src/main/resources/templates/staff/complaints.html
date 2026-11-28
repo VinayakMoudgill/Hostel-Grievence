@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Assigned Complaints')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>Complaints Assigned to Me</h1>
+            <div class="muted small" th:if="${me.specialization != null}" th:text="'Area: ' + ${me.specialization.label}"></div>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="card">
+        <div class="empty" th:if="${#lists.isEmpty(complaints)}">No complaints are assigned to you right now.</div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(complaints)}">
+            <table>
+                <thead>
+                <tr><th>ID</th><th>Title</th><th>Student</th><th>Category</th><th>Priority</th><th>Status</th><th>Raised on</th></tr>
+                </thead>
+                <tbody th:insert="~{fragments/layout :: complaintRows(${complaints}, true, false)}"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body>
+<div class="auth-wrap">
+    <div class="card auth-card wide">
+        <div class="auth-title">
+            <h1>Student Registration</h1>
+            <div class="muted">Create your account to submit hostel complaints</div>
+        </div>
+
+        <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+            <div class="field">
+                <label for="name">Full name</label>
+                <input id="name" th:field="*{name}">
+                <div class="err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" th:field="*{email}">
+                    <div class="err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+                <div class="field">
+                    <label for="phone">Phone (optional)</label>
+                    <input id="phone" th:field="*{phone}" placeholder="10 digits">
+                    <div class="err" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label for="hostel">Hostel</label>
+                    <input id="hostel" th:field="*{hostel}" placeholder="e.g. Hostel J">
+                    <div class="err" th:if="${#fields.hasErrors('hostel')}" th:errors="*{hostel}"></div>
+                </div>
+                <div class="field">
+                    <label for="roomNo">Room number</label>
+                    <input id="roomNo" th:field="*{roomNo}" placeholder="e.g. J-214">
+                    <div class="err" th:if="${#fields.hasErrors('roomNo')}" th:errors="*{roomNo}"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" th:field="*{password}">
+                    <div class="err" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+                <div class="field">
+                    <label for="confirmPassword">Confirm password</label>
+                    <input id="confirmPassword" type="password" th:field="*{confirmPassword}">
+                    <div class="err" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                </div>
+            </div>
+            <button class="btn" type="submit" style="width:100%">Create account</button>
+        </form>
+        <p class="small" style="text-align:center;margin-bottom:0">
+            Already registered? <a th:href="@{/login}">Login</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

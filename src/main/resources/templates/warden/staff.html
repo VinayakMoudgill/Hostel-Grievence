@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Staff')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container">
+    <div class="page-head"><h1>Maintenance Staff</h1></div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>Staff Members</h2>
+            <div class="empty" th:if="${#lists.isEmpty(staffList)}">No staff added yet.</div>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(staffList)}">
+                <table>
+                    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Area</th><th>Active jobs</th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${staffList}">
+                        <td th:text="${s.name}"></td>
+                        <td th:text="${s.email}"></td>
+                        <td th:text="${s.phone ?: '—'}"></td>
+                        <td th:text="${s.specialization != null ? s.specialization.label : '—'}"></td>
+                        <td th:text="${activeLoad.get(s.id)}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Add Staff</h2>
+            <form th:action="@{/warden/staff}" th:object="${form}" method="post" novalidate>
+                <div class="field">
+                    <label for="name">Name</label>
+                    <input id="name" th:field="*{name}">
+                    <div class="err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" th:field="*{email}">
+                    <div class="err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+                <div class="field">
+                    <label for="phone">Phone</label>
+                    <input id="phone" th:field="*{phone}">
+                    <div class="err" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                </div>
+                <div class="field">
+                    <label for="specialization">Area of work</label>
+                    <select id="specialization" th:field="*{specialization}">
+                        <option value="">-- Select --</option>
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.label}"></option>
+                    </select>
+                    <div class="err" th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}"></div>
+                </div>
+                <div class="field">
+                    <label for="password">Initial password</label>
+                    <input id="password" type="password" th:field="*{password}">
+                    <div class="err" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+                <button class="btn" type="submit">Add Staff</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>
